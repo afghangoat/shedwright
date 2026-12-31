@@ -30,6 +30,12 @@ The draft fails three checks. The fixed version writes:
 
 ## Use it with an agent
 
+Paste this into your coding agent:
+
+```
+Set up Shedwright from https://github.com/afghangoat/shedwright and read its skill.
+```
+
 In Claude Code, start with `claude --plugin-dir path/to/this/folder` and ask for a shed. The skill in
 [skills/shedwright/SKILL.md](skills/shedwright/SKILL.md) teaches the loop and lists every spec option.
 Other agents can read the same file.
