@@ -1,0 +1,5 @@
+{
+  "name": "shedwright",
+  "version": "0.1.0",
+  "description": "Design sheds that can actually be built: framing, structural pre-checks, cut lists, plans and a 3D model from a plain-language request."
+}

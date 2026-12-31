@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root { --ink: #211d18; --muted: #6d655a; --paper: #e7e2d7; --card: #f6f3ec; --rule: #cbc3b4; --pass: #2f6b3c; --fail: #b3261e; --warn: #8a5a00; --bar: #b8763a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, .big { font-family: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; font-weight: 600; margin: 0; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+canvas:active { cursor: grabbing; }
+header { position: fixed; left: 24px; top: 20px; max-width: min(420px, 60vw); pointer-events: none; }
+h1 { font-size: 30px; line-height: 1.1; }
+header p { margin: 6px 0 0; color: var(--muted); }
+aside { position: fixed; right: 20px; top: 20px; width: 330px; max-height: calc(100% - 150px); overflow: auto; background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; }
+aside summary { cursor: pointer; font-weight: 600; }
+aside ul { list-style: none; margin: 10px 0 0; padding: 0; }
+aside li { padding: 7px 0; border-top: 1px solid var(--rule); font-size: 13.5px; }
+aside li button { all: unset; cursor: pointer; display: block; width: 100%; }
+aside li button:focus-visible { outline: 2px solid var(--bar); outline-offset: 3px; }
+aside li span { display: block; color: var(--muted); font-size: 12.5px; }
+.pass b { color: var(--pass); } .fail b { color: var(--fail); } .warn b { color: var(--warn); }
+#piece { position: fixed; left: 24px; bottom: 112px; background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 16px; max-width: 300px; }
+#piece[hidden] { display: none; }
+#piece .big { font-size: 24px; }
+footer { position: fixed; left: 24px; right: 24px; bottom: 20px; background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 16px; display: grid; grid-template-columns: auto 1fr auto; gap: 8px 18px; align-items: center; }
+footer button { font: inherit; font-weight: 600; color: var(--card); background: var(--ink); border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer; min-width: 84px; }
+label { display: flex; gap: 10px; align-items: center; white-space: nowrap; }
+input[type=range] { accent-color: var(--bar); width: 100%; min-width: 60px; }
+#step { font-weight: 600; }
+.track { display: grid; gap: 2px; }
+@media (max-width: 760px) {
+  aside { top: auto; bottom: 150px; right: 12px; left: 12px; width: auto; max-height: 34%; }
+  footer { left: 12px; right: 12px; bottom: 12px; grid-template-columns: auto 1fr; } footer label { grid-column: 1 / -1; }
+  header { left: 16px; top: 14px; } h1 { font-size: 24px; } #piece { left: 12px; bottom: auto; top: 110px; }
+}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="3D model of the shed. Drag to turn it, scroll to zoom, click a piece for its details."></canvas>
+<header><h1 id="name"></h1><p id="facts"></p></header>
+<aside><details id="checks"><summary id="verdict"></summary><ul id="list"></ul></details></aside>
+<div id="piece" hidden></div>
+<footer>
+  <button id="play">Build</button>
+  <div class="track"><span id="step"></span><input id="progress" type="range" min="0" max="10" step="0.01" value="10" aria-label="Build progress"></div>
+  <label>Pull apart <input id="explode" type="range" min="0" max="1" step="0.01" value="0"></label>
+</footer>
+<script id="data" type="application/json">__DATA__</script>
+<script>__ENGINE__</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent), $ = id => document.getElementById(id);
+const canvas = $("view"), scene = new Scene(canvas), model = scene.add(DATA.members), plan = choreograph(DATA.members);
+const W = DATA.size[0] / 1000, D = DATA.size[1] / 1000, H = DATA.size[2] / 1000;
+const cam = { target: [W / 2, D / 2, H * 0.42], yaw: -2.15, pitch: 0.32, dist: Math.max(W, D, H) * 3.4 };
+let progress = 10, apart = 0, playing = false, chosen = null, lit = new Set(), dirty = true, last = 0;
+
+$("name").textContent = DATA.name;
+$("facts").textContent = `${W} x ${D} m, ${DATA.members.length} pieces, ${DATA.cuts ? `about ${Math.round(DATA.cuts.total).toLocaleString("en")} ${DATA.cuts.currency} at example prices` : "not ready to cut"}`;
+const bad = DATA.checks.filter(c => c.status === "fail");
+$("verdict").textContent = bad.length ? `${bad.length} of ${DATA.checks.length} checks fail` : `${DATA.checks.filter(c => c.status === "pass").length} checks pass`;
+$("verdict").style.color = bad.length ? "var(--fail)" : "var(--pass)";
+$("checks").open = innerWidth > 760;
+$("checks").addEventListener("toggle", () => { dirty = true; });
+for (const c of [...DATA.checks].sort((a, b) => "fwp".indexOf(a.status[0]) - "fwp".indexOf(b.status[0]))) {
+  const li = document.createElement("li"), b = document.createElement("button"), t = document.createElement("b"), s = document.createElement("span");
+  li.className = c.status; t.textContent = { pass: "Pass: ", fail: "Fail: ", warn: "Confirm: " }[c.status]; s.textContent = c.detail;
+  b.append(t, c.title, s); li.append(b); $("list").append(li);
+  b.onclick = () => { const same = lit.key === c.id + c.title; lit = new Set(same ? [] : c.members); lit.key = same ? "" : c.id + c.title; dirty = true; };
+}
+if (bad.length) lit = new Set(bad.flatMap(c => c.members));
+
+function spread(id) {
+  if (!apart && !lit.size) return null;
+  const m = DATA.members[id], c = m.c, k = apart, w = { front: [0, -1], back: [0, 1], left: [-1, 0], right: [1, 0] }[m.w];
+  const layer = { 4: 0.25, 6: 0.75, 8: 1.05, 9: 1.4, 10: 1.75 }[m.s] || 0;
+  const o = w ? [w[0] * layer * k, w[1] * layer * k, 0.35 * k] : m.s <= 3 ? [0, 0, (m.s - 1) * 0.14 * k] : [0, 0, ({ 5: 0.9, 7: 1.5, 10: 1.2 }[m.s] || 0) * k];
+  return [...o, lit.size && !lit.has(m.k) ? 0.16 : 1];
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  const w = Math.round(innerWidth * devicePixelRatio), h = Math.round(innerHeight * devicePixelRatio);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; dirty = true; }
+  if (playing) { progress = Math.min(10, progress + Math.min(0.05, (now - last) / 1000) * 0.62); $("progress").value = progress; if (progress >= 10) stop(); dirty = true; }
+  last = now;
+  if (!dirty) return;
+  dirty = false;
+  const landed = pose(model, plan, progress, spread), i = Math.min(9, Math.floor(progress - 0.0001));
+  $("step").textContent = progress >= 10 ? `Finished: ${landed} pieces` : `Step ${Math.max(0, i) + 1}: ${DATA.steps[Math.max(0, i)]} (${landed} of ${DATA.members.length} pieces)`;
+  const failing = new Set(bad.flatMap(c => c.members));
+  DATA.members.forEach((m, id) => model.tint(id, id === chosen ? [0.95, 0.55, 0.1] : [0.72, 0.09, 0.05], id === chosen ? 0.6 : lit.has(m.k) && failing.has(m.k) ? 0.75 : 0));
+  // Centre the shed in the space the side panel leaves free.
+  const panel = innerWidth > 760 && $("checks").open ? 350 : 0, free = (innerWidth - panel) / innerHeight;
+  scene.camera({ ...cam, dist: cam.dist * Math.max(1, 1.25 / free) * (1 + apart * 0.35), shift: [-panel / innerWidth, 0] });
+  scene.render({ centre: [W / 2, D / 2], reach: Math.max(W, D) * 0.95 + 1.6 + apart * 1.5 });
+}
+function stop() { playing = false; $("play").textContent = "Build"; }
+$("play").onclick = () => { if (playing) return stop(); if (progress >= 10) progress = 0; playing = true; $("play").textContent = "Pause"; };
+$("progress").oninput = e => { stop(); progress = +e.target.value; dirty = true; };
+$("explode").oninput = e => { apart = +e.target.value; dirty = true; };
+const touches = new Map(); let moved = 0;
+canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); touches.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; };
+canvas.onpointermove = e => {
+  const old = touches.get(e.pointerId); if (!old) return;
+  const dx = e.clientX - old[0], dy = e.clientY - old[1], spread = () => { const p = [...touches.values()]; return Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); };
+  const before = touches.size === 2 ? spread() : 0;
+  touches.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
+  if (touches.size === 2) cam.dist = clamp(cam.dist * before / spread(), 3, 40);
+  else { cam.yaw -= dx * 0.006; cam.pitch = clamp(cam.pitch + dy * 0.005, 0.03, 1.5); }
+  dirty = true;
+};
+canvas.onpointerup = canvas.onpointercancel = e => {
+  touches.delete(e.pointerId);
+  if (moved < 5 && e.type === "pointerup") {
+    chosen = scene.pick(model, e.clientX / innerWidth, e.clientY / innerHeight); dirty = true;
+    const m = DATA.members[chosen], box = $("piece"); box.hidden = !m;
+    if (m) { box.replaceChildren(); for (const [tag, cls, text] of [["div", "big", m.k], ["div", "", `${m.r[0].toUpperCase()}${m.r.slice(1)}, ${m.n} identical`], ["div", "", `${m.S}, ${Math.round(m.L)} mm long`], ["div", "", `Step ${m.s}: ${DATA.steps[m.s - 1]}`]]) { const d = document.createElement(tag); d.className = cls; d.textContent = text; box.append(d); } }
+  }
+};
+canvas.addEventListener("wheel", e => { e.preventDefault(); cam.dist = clamp(cam.dist * Math.exp(e.deltaY * 0.001), 3, 40); dirty = true; }, { passive: false });
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

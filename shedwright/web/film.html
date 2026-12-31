@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Shedwright film</title>
+<style>body { margin: 0; background: #333 } canvas { width: 100%; display: block }</style>
+<canvas id="film" width="1920" height="1080"></canvas>
+<script>for (const k of ["error", "unhandledrejection"]) addEventListener(k, e => fetch("/error", { method: "POST", body: String(e.message || e.reason) + " line " + e.lineno }));</script>
+<script id="data" type="application/json">__DATA__</script>
+<script>__ENGINE__</script>
+<script>__MP4__</script>
+<script>
+"use strict";
+// Every number, name and drawing in this film is read from the harness output in DATA.
+const DATA = JSON.parse(document.getElementById("data").textContent), JOB = JSON.parse(decodeURIComponent(location.hash.slice(1)) || "{}");
+const film = document.getElementById("film"), g = film.getContext("2d"), glass = document.createElement("canvas");
+glass.width = 2880; glass.height = 1620;
+const scene = new Scene(glass, { keep: true, shadow: 4096 });
+const now = DATA.final, old = DATA.draft, model = scene.add(now.members), plan = choreograph(now.members);
+const draft = old ? scene.add(old.members) : null, draftPlan = old ? choreograph(old.members) : null;
+const W = now.size[0] / 1000, D = now.size[1] / 1000, H = now.size[2] / 1000, MID = [W / 2, D / 2];
+const INK = "#211d18", MUTED = "#6d655a", FAIL = "#b3261e", PASS = "#2f6b3c", CARD = "#f6f3ec", SHEET = "#e7e2d7", RUST = "#a8622a";
+const FACE = 'Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif';
+const num = n => Math.round(n).toLocaleString("en");
+const nice = s => s.replace(/(\d+)x(\d+)/g, "$1 × $2");
+
+function text(s, x, y, size, { color = INK, weight = 600, align = "left", alpha = 1 } = {}) {
+  g.globalAlpha = clamp(alpha); g.fillStyle = color; g.textAlign = align; g.font = `${weight} ${size}px ${FACE}`; g.fillText(s, x, y); g.globalAlpha = 1;
+}
+function wrap(s, size, width, weight = 600) {
+  g.font = `${weight} ${size}px ${FACE}`;
+  const lines = [""];
+  for (const word of s.split(" ")) { const next = lines.at(-1) ? `${lines.at(-1)} ${word}` : word; if (g.measureText(next).width > width && lines.at(-1)) lines.push(word); else lines[lines.length - 1] = next; }
+  return lines;
+}
+function heading(s, t, y = 200, width = 760) {
+  const lines = wrap(s, 84, width);
+  lines.forEach((l, i) => { const k = easeOut((t - i * 0.08) / 0.5); text(l, 110, y + i * 90 + (1 - k) * 24, 84, { alpha: k }); });
+  return y + lines.length * 90;
+}
+function mark(x, y, ok, t) {
+  const k = easeOut(t / 0.3); if (k <= 0) return;
+  g.save(); g.translate(x, y); g.scale(k, k); g.lineWidth = 8; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = ok ? PASS : FAIL; g.beginPath();
+  if (ok) { g.moveTo(-15, 1); g.lineTo(-4, 13); g.lineTo(17, -13); } else { g.moveTo(-13, -13); g.lineTo(13, 13); g.moveTo(13, -13); g.lineTo(-13, 13); }
+  g.stroke(); g.restore();
+}
+function row(title, detail, y, t, ok) {
+  const k = easeOut(t / 0.4); if (k <= 0) return;
+  mark(132, y - 14, ok, t - 0.1);
+  text(title, 180, y, 46, { alpha: k }); if (detail) text(detail, 180, y + 46, 36, { weight: 400, color: MUTED, alpha: k });
+}
+function stage(cam, opts) {
+  scene.camera({ target: [MID[0], MID[1], H * 0.42], fov: 0.42, shift: [0.34, 0], ...cam });
+  scene.render({ centre: MID, reach: Math.max(W, D) * 0.95 + 1.6, ink: 0.55, ...opts });
+  g.imageSmoothingQuality = "high"; g.drawImage(glass, 0, 0, 1920, 1080);
+}
+const only = (m, active) => { scene.models.forEach(x => { x.visible = x === active; }); return m; };
+const far = Math.max(W, D, H * 1.15) * 4.0;
+const orbit = t => -2.18 + t * 0.021;           // one slow turn that runs through the whole film
+const clear = m => m.members.forEach((_, i) => m.tint(i, [0, 0, 0], 0));
+
+// --- scenes ---------------------------------------------------------------------------------
+function brief(t, T) {
+  only(0, model); pose(model, plan, 0); clear(model);
+  stage({ yaw: orbit(T), pitch: 0.55, dist: far });
+  const path = [[0, 0], [W, 0], [W, D], [0, D], [0, 0]], k = easeInOut((t - 1.5) / 1.6) * 4;
+  g.strokeStyle = RUST; g.lineWidth = 7; g.lineJoin = "round"; g.lineCap = "round"; g.beginPath();
+  path.forEach((p, i) => { if (i > Math.ceil(k)) return; const a = path[Math.max(0, i - 1)], f = i === 0 ? 1 : clamp(k - i + 1), q = scene.project([mix(a[0], p[0], f), mix(a[1], p[1], f), 0.003]); i ? g.lineTo(q[0] * 1920, q[1] * 1080) : g.moveTo(q[0] * 1920, q[1] * 1080); });
+  if (k > 0) g.stroke();
+  for (const [a, b, s, at] of [[[0, 0], [W, 0], `${W.toFixed(2)} m`, 1], [[0, 0], [0, D], `${D.toFixed(2)} m`, 4]]) {
+    const out = at === 1 ? [0, -0.55] : [-0.6, 0], q = scene.project([(a[0] + b[0]) / 2 + out[0], (a[1] + b[1]) / 2 + out[1], 0]);
+    text(s, q[0] * 1920, q[1] * 1080 + 14, 42, { align: "center", color: RUST, alpha: (k - at + 0.3) * 2 });
+  }
+  const said = DATA.prompt, shown = said.slice(0, Math.floor(clamp(t / 2.2) * said.length)), lines = wrap(said, 76, 760);
+  let used = 0;
+  lines.forEach((l, i) => { const part = shown.slice(used, used + l.length); used += l.length + 1; text(part, 110, 330 + i * 92, 76); if (used > shown.length && used - l.length - 1 <= shown.length && t < 2.6) { g.fillStyle = RUST; g.font = `600 76px ${FACE}`; g.fillRect(116 + g.measureText(part).width, 330 + i * 92 - 60, 6, 74); } });
+}
+
+function repair(t, T) {
+  const swap = 3.3, before = t < swap, fails = old.checks.filter(c => c.status === "fail");
+  if (before) {
+    only(0, draft); pose(draft, draftPlan, Math.min(6, t / 1.5 * 6), id => { const m = old.members[id]; return m.s === 6 && m.w !== "front" ? [0, 0, 0, 0] : null; }); clear(draft);
+    const bad = new Set(fails.flatMap(c => c.members)), k = easeOut((t - 1.7) / 0.4) * (0.72 + 0.16 * Math.sin(t * 7));
+    old.members.forEach((m, i) => { if (bad.has(m.k)) draft.tint(i, [0.72, 0.07, 0.04], Math.max(0, k)); });
+  } else {
+    only(0, model); clear(model);
+    pose(model, plan, 6, id => { const m = now.members[id], e = 1 - easeOut((t - swap - 0.04 * (m.c[0] / 1000)) / 0.6);
+      return m.s === 6 && m.w !== "front" ? [0, 0, 0, 0] : m.s === 5 ? [0, 0, e * 0.9, 1 - e] : m.w === "front" ? [0, -e * 0.9, 0, 1 - e] : null; });
+    const k = 0.62 * (1 - easeInOut((t - swap - 1.3) / 1.0)), fixed = new Set(now.checks.filter(c => fails.some(f => f.title === c.title)).flatMap(c => c.members));
+    now.members.forEach((m, i) => { if (fixed.has(m.k)) model.tint(i, [0.42, 0.70, 0.45], k); });
+  }
+  stage({ yaw: orbit(T), pitch: 0.33, dist: far });
+  if (before) heading("The first draft fails.", t - 1.5); else heading("The agent fixes it.", t - swap);
+  fails.slice(0, 3).forEach((c, i) => {
+    const y = 480 + i * 150, after = now.checks.find(x => x.id === c.id && x.title === c.title) || {};
+    if (before) row(c.title, nice(DATA.said[c.title] ? DATA.said[c.title][0] : c.detail), y, t - 1.9 - i * 0.25, false);
+    else row(c.title, nice(DATA.said[c.title] ? DATA.said[c.title][1] : after.detail || ""), y, t - swap - 0.3 - i * 0.25, after.status === "pass");
+  });
+}
+
+function assemble(t, T, length) {
+  only(0, model); clear(model);
+  const p = clamp(t / (length - 0.9)) * 10, landed = pose(model, plan, p), i = Math.min(9, Math.floor(p));
+  stage({ yaw: orbit(T) + easeInOut(t / length) * 0.5, pitch: 0.30 + 0.10 * Math.sin(t / length * 3.14), dist: far });
+  const local = (p - i) * (length - 0.9) / 10, lines = wrap(now.steps[i], 84, 700);
+  lines.forEach((l, n) => text(l, 110, 300 + n * 90, 84, { alpha: p >= 10 ? 1 : easeOut(local / 0.25) }));
+  text(String(landed), 104, 880, 190); g.font = `600 190px ${FACE}`; const w = g.measureText(String(landed)).width;
+  text(`of ${now.members.length} pieces`, 124 + w, 880, 52, { color: MUTED });
+  g.fillStyle = "#cbc3b4"; g.fillRect(110, 930, 620, 8); g.fillStyle = RUST; g.fillRect(110, 930, 620 * p / 10, 8);
+}
+
+function apart(t, T, length) {
+  const k = easeInOut(t / 1.3) * (1 - easeInOut((t - length + 0.9) / 0.9));
+  only(0, model); clear(model);
+  pose(model, plan, 10, id => {
+    const m = now.members[id], w = { front: [0, -1], back: [0, 1], left: [-1, 0], right: [1, 0] }[m.w], layer = { 4: 0.12, 6: 0.55, 8: 0.8, 9: 1.1, 10: 1.35 }[m.s] || 0;
+    return w ? [w[0] * layer * k, w[1] * layer * k, 0.3 * k] : m.s <= 3 ? [0, 0, (m.s - 1) * 0.10 * k] : [0, 0, ({ 5: 0.75, 7: 1.25, 10: 1.0 }[m.s] || 0) * k];
+  });
+  stage({ yaw: orbit(T) + 0.5, pitch: 0.36, dist: far * (1 + 0.24 * k), target: [MID[0], MID[1], H * 0.42 + 0.35 * k] }, { reach: Math.max(W, D) + 3 });
+  const passed = now.checks.filter(c => c.status === "pass").length;
+  heading(`${passed} checks before you buy a board.`, t - 0.2, 190);
+  const loads = now.checks.filter(c => c.group === "structure").every(c => c.status === "pass"), by = id => now.checks.find(c => c.id === id).status === "pass";
+  [[`${num(DATA.pairs)} pairs, no clashes`, by("clash")], ["Every piece is held up", by("support")], ["Every sheet joint is backed", by("joints")], ["Snow and wind loads pass", loads]]
+    .forEach(([s, ok], i) => row(s, "", 550 + i * 86, t - 0.9 - i * 0.35, ok));
+}
+
+function cuts(t) {
+  g.fillStyle = SHEET; g.fillRect(0, 0, 1920, 1080);
+  heading("Then it plans every cut.", t, 170, 1500);
+  const s = now.cuts, bars = DATA.bars, top = 330, k = 1700 / Math.max(...bars.map(b => b.stock)), high = Math.min(46, 560 / bars.length);
+  text(`${num(s.timber_m)} m of timber`, 110, 262, 50, { alpha: easeOut((t - 0.3) / 0.4), color: MUTED });
+  text(`${num(s.timber_waste * 100)}% offcuts`, 640, 262, 50, { alpha: easeOut((t - 0.5) / 0.4), color: MUTED });
+  text(`${s.sheets} sheets`, 1010, 262, 50, { alpha: easeOut((t - 0.7) / 0.4), color: MUTED });
+  bars.forEach((b, i) => {
+    const y = top + i * (high + 8), e = easeOut((t - 0.35 - i * 0.05) / 0.55); if (e <= 0) return;
+    g.globalAlpha = e; g.fillStyle = "#d9d2c4"; g.fillRect(110, y, b.stock * k, high);
+    let x = 0;
+    b.cuts.forEach(([size, name], n) => {
+      const f = easeOut((t - 0.6 - i * 0.05 - n * 0.07) / 0.45); if (f <= 0) return;
+      g.globalAlpha = f; g.fillStyle = ["#d2a064", "#c58f52", "#dcb27c"][n % 3]; g.fillRect(110 + x * k + (1 - f) * 90, y, size * k - 3, high);
+      if (size * k > 110 && high > 30) text(`${name}  ${size}`, 110 + (x + size / 2) * k + (1 - f) * 90, y + high * 0.5 + 10, 28, { align: "center", alpha: f });
+      x += size + 4;
+    });
+    g.globalAlpha = 1;
+  });
+}
+
+let sheets = [];
+function drawings(t) {
+  g.fillStyle = SHEET; g.fillRect(0, 0, 1920, 1080);
+  heading("And draws the plans.", t + 0.1, 170, 1500);
+  sheets.forEach((im, i) => {
+    const e = easeOut((t - 0.15 - i * 0.22) / 0.7); if (e <= 0) return;
+    const w = 940, h = 600, x = [70, 490, 910][i], y = [270, 350, 430][i] + (1 - e) * 500;
+    g.save(); g.globalAlpha = clamp(e * 2); g.shadowColor = "rgba(60,45,25,.35)"; g.shadowBlur = 40; g.shadowOffsetY = 14; g.fillStyle = "#fff"; g.fillRect(x, y, w, h); g.shadowColor = "transparent";
+    const s = Math.min((w - 50) / im.width, (h - 50) / im.height); g.drawImage(im, x + (w - im.width * s) / 2, y + (h - im.height * s) / 2, im.width * s, im.height * s); g.restore();
+  });
+}
+
+function finale(t, T, length) {
+  only(0, model); clear(model); pose(model, plan, 10);
+  stage({ yaw: orbit(T) + 0.32 - t * 0.02, pitch: 0.21, dist: far * (1.0 - 0.05 * easeInOut(t / length)) });
+  const k = easeOut((t - 0.2) / 0.6);
+  text("Shedwright", 106, 470 + (1 - k) * 24, 124, { alpha: k });
+  wrap("Describe a shed. Get one you can build.", 58, 640, 400).forEach((l, i) => text(l, 110, 560 + i * 70, 58, { weight: 400, color: MUTED, alpha: easeOut((t - 0.6) / 0.6) }));
+}
+
+const SCENES = [[brief, 4.0], ...(old ? [[repair, 7.2]] : []), [assemble, 13.5], [apart, 6.0], [cuts, 5.0], [drawings, 3.8], [finale, 4.8]];
+const SECONDS = SCENES.reduce((n, s) => n + s[1], 0);
+function draw(T) {
+  let start = 0;
+  for (const [f, length] of SCENES) {
+    if (T < start + length || f === finale) {
+      f(T - start, T, length);
+      const edge = T - start;
+      if (start > 0 && edge < 0.22) { g.globalAlpha = 1 - edge / 0.22; g.fillStyle = SHEET; g.fillRect(0, 0, 1920, 1080); g.globalAlpha = 1; }
+      return;
+    }
+    start += length;
+  }
+}
+function hero() {
+  only(0, model); clear(model); pose(model, plan, 10);
+  scene.camera({ target: [MID[0], MID[1], H * 0.44], yaw: -2.12, pitch: 0.24, dist: far * 0.73, fov: 0.42 });
+  scene.render({ centre: MID, reach: Math.max(W, D) * 0.95 + 1.6, ink: 0.55 });
+  g.drawImage(glass, 0, 0, 1920, 1080);
+}
+
+const send = (name, body) => fetch(`/save/${name}`, { method: "POST", body });
+const still = name => new Promise(r => film.toBlob(b => r(send(name, b)), "image/png"));
+(async () => {
+  try {
+    await document.fonts.load(`600 80px ${FACE}`);
+    sheets = await Promise.all((DATA.sheets || []).map(async s => { const im = new Image(); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s); await im.decode(); return im; }));
+    if (JOB.hero) { hero(); await still(JOB.hero); }
+    for (const T of JOB.stills || []) { draw(T); await still(`still-${T.toFixed(1)}.png`); }
+    if (JOB.video) {
+      draw(0);
+      const bytes = await recordMp4({ canvas: film, fps: 30, seconds: SECONDS, draw, progress: p => fetch(`/progress/${Math.round(p * 100)}`) });
+      await send(JOB.video, bytes);
+    }
+    if (Object.keys(JOB).length) await fetch("/done");
+  } catch (e) { await fetch("/error", { method: "POST", body: String(e && e.stack || e) }); }
+})();
+</script>
+</html>

@@ -1,0 +1,293 @@
+{
+ "ok": true,
+ "checks": [
+  {
+   "id": "clash",
+   "group": "geometry",
+   "title": "No two pieces occupy the same space",
+   "status": "pass",
+   "detail": "60,726 pairs tested",
+   "ratio": null,
+   "fix": null,
+   "members": []
+  },
+  {
+   "id": "support",
+   "group": "geometry",
+   "title": "Every piece has a load path to the ground",
+   "status": "pass",
+   "detail": "349 pieces traced down to the slabs",
+   "ratio": null,
+   "fix": null,
+   "members": []
+  },
+  {
+   "id": "stock",
+   "group": "geometry",
+   "title": "Every piece can be cut from standard stock",
+   "status": "pass",
+   "detail": "all lengths, widths and sheets fit",
+   "ratio": null,
+   "fix": null,
+   "members": []
+  },
+  {
+   "id": "joints",
+   "group": "geometry",
+   "title": "Sheet joints land on framing",
+   "status": "pass",
+   "detail": "every sheet edge has timber behind it",
+   "ratio": null,
+   "fix": null,
+   "members": []
+  },
+  {
+   "id": "birdsmouth",
+   "group": "geometry",
+   "title": "Birdsmouth leaves enough rafter",
+   "status": "pass",
+   "detail": "notch 16 mm deep (limit 40), seat 95 mm (minimum 35)",
+   "ratio": 0.412,
+   "fix": null,
+   "members": [
+    "R1"
+   ]
+  },
+  {
+   "id": "clearance",
+   "group": "geometry",
+   "title": "Timber walls stay clear of splashing rain",
+   "status": "pass",
+   "detail": "cladding starts 150 mm above ground (minimum 150)",
+   "ratio": null,
+   "fix": null,
+   "members": []
+  },
+  {
+   "id": "headroom",
+   "group": "geometry",
+   "title": "Door headroom, front wall",
+   "status": "pass",
+   "detail": "1926 mm clear",
+   "ratio": null,
+   "fix": null,
+   "members": []
+  },
+  {
+   "id": "rafter",
+   "group": "structure",
+   "title": "Rafters carry the snow",
+   "status": "pass",
+   "detail": "45x120, 2.90 m span at 625 mm: deflection at 88%",
+   "ratio": 0.885,
+   "fix": null,
+   "members": [
+    "R1"
+   ]
+  },
+  {
+   "id": "joist",
+   "group": "structure",
+   "title": "Floor joists carry the load",
+   "status": "pass",
+   "detail": "45x95, 1.46 m span at 416 mm: bending at 30%",
+   "ratio": 0.295,
+   "fix": null,
+   "members": [
+    "J1"
+   ]
+  },
+  {
+   "id": "bearer",
+   "group": "structure",
+   "title": "Bearers span between slabs",
+   "status": "pass",
+   "detail": "90x90, 0.90 m between slabs: bending at 34%",
+   "ratio": 0.342,
+   "fix": null,
+   "members": [
+    "B1"
+   ]
+  },
+  {
+   "id": "ground",
+   "group": "structure",
+   "title": "Slabs do not sink",
+   "status": "pass",
+   "detail": "26 kPa under the busiest slab (limit 100 on firm soil)",
+   "ratio": 0.257,
+   "fix": null,
+   "members": [
+    "SL1"
+   ]
+  },
+  {
+   "id": "header",
+   "group": "structure",
+   "title": "Header over the front door",
+   "status": "pass",
+   "detail": "45x145, two plies over 0.90 m: shear at 11%",
+   "ratio": 0.112,
+   "fix": null,
+   "members": [
+    "H1",
+    "H2"
+   ]
+  },
+  {
+   "id": "header",
+   "group": "structure",
+   "title": "Header over the front window",
+   "status": "pass",
+   "detail": "45x145, two plies over 1.20 m: shear at 15%",
+   "ratio": 0.148,
+   "fix": null,
+   "members": [
+    "H1",
+    "H2"
+   ]
+  },
+  {
+   "id": "stud",
+   "group": "structure",
+   "title": "Studs stand up to snow and wind",
+   "status": "pass",
+   "detail": "45x95, 2.47 m tall at 625 mm: compression and wind bending at 44%",
+   "ratio": 0.439,
+   "fix": null,
+   "members": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8"
+   ]
+  },
+  {
+   "id": "king",
+   "group": "structure",
+   "title": "Posts beside the openings",
+   "status": "pass",
+   "detail": "45x95, king and jack beside 1200 mm: compression and wind bending at 32%",
+   "ratio": 0.32,
+   "fix": null,
+   "members": [
+    "JS1",
+    "JS2",
+    "K1"
+   ]
+  },
+  {
+   "id": "bearing",
+   "group": "structure",
+   "title": "Rafters do not crush the wall plate",
+   "status": "pass",
+   "detail": "0.52 N/mm2 on a 95 mm seat (limit 2.60)",
+   "ratio": 0.201,
+   "fix": null,
+   "members": [
+    "R1"
+   ]
+  },
+  {
+   "id": "uplift",
+   "group": "structure",
+   "title": "Rafter ties resist wind uplift",
+   "status": "pass",
+   "detail": "1.2 kN per rafter end, ties rated 2.5 kN",
+   "ratio": 0.467,
+   "fix": null,
+   "members": [
+    "R1"
+   ]
+  },
+  {
+   "id": "anchors",
+   "group": "structure",
+   "title": "Anchors hold it down in wind",
+   "status": "pass",
+   "detail": "7.2 kN pull per side, 14.3 kN shed: needs 6 anchors of 2.5 kN, has 6",
+   "ratio": 1.0,
+   "fix": null,
+   "members": [
+    "B1"
+   ]
+  },
+  {
+   "id": "racking",
+   "group": "structure",
+   "title": "Back wall resists racking",
+   "status": "pass",
+   "detail": "3.0 kN push, sheathing holds 14.7 kN",
+   "ratio": 0.207,
+   "fix": null,
+   "members": [
+    "SH1",
+    "SH2"
+   ]
+  },
+  {
+   "id": "racking",
+   "group": "structure",
+   "title": "Left wall resists racking",
+   "status": "pass",
+   "detail": "3.5 kN push, sheathing holds 10.3 kN",
+   "ratio": 0.336,
+   "fix": null,
+   "members": [
+    "SH3",
+    "SH4",
+    "SH5",
+    "SH6",
+    "SH7"
+   ]
+  },
+  {
+   "id": "racking",
+   "group": "structure",
+   "title": "Right wall resists racking",
+   "status": "pass",
+   "detail": "3.5 kN push, sheathing holds 10.3 kN",
+   "ratio": 0.336,
+   "fix": null,
+   "members": [
+    "SH3",
+    "SH4",
+    "SH5",
+    "SH6",
+    "SH7"
+   ]
+  },
+  {
+   "id": "racking",
+   "group": "structure",
+   "title": "Front wall resists racking",
+   "status": "pass",
+   "detail": "2.6 kN push, sheathing holds 4.5 kN",
+   "ratio": 0.577,
+   "fix": null,
+   "members": [
+    "SH10",
+    "SH11",
+    "SH12",
+    "SH13",
+    "SH14",
+    "SH8",
+    "SH9"
+   ]
+  },
+  {
+   "id": "loads",
+   "group": "site",
+   "title": "Loads confirmed for your site",
+   "status": "warn",
+   "detail": "snow 1.5 kN/m2, wind 0.6 kN/m2, floor 2.0 kN/m2 are assumptions: ask for the local values",
+   "ratio": null,
+   "fix": null,
+   "members": []
+  }
+ ]
+}

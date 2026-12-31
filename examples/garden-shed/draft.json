@@ -1,0 +1,11 @@
+{
+  "name": "Garden shed",
+  "prompt": "A 3 × 4 m garden shed with a sloped roof, a door and a window.",
+  "size": {"width": 4000, "depth": 3000, "wall_height": 2050},
+  "roof": {"type": "mono", "pitch": 10, "rafter": "45x95", "spacing": 625, "overhang": 250},
+  "floor": {"anchors": 4},
+  "openings": [
+    {"type": "door", "wall": "front", "at": 500, "width": 900, "height": 1950},
+    {"type": "window", "wall": "front", "at": 2200, "width": 1200, "height": 800, "sill": 1050}
+  ]
+}

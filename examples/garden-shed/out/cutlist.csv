@@ -1,0 +1,116 @@
+﻿mark,role,stock,qty,length,width,note
+B1,bearer,90x90 treated,3,4000,90,
+RJ1,rim joist,45x95,2,4000,95,
+J1,joist,45x95,11,2910,95,
+FD1,floor deck,OSB 18,2,2496,1250,
+FD2,floor deck,OSB 18,1,1504,1250,
+FD3,floor deck,OSB 18,1,1248,1250,
+FD4,floor deck,OSB 18,1,256,1250,
+FD5,floor deck,OSB 18,1,2496,500,
+FD6,floor deck,OSB 18,1,1504,500,
+BP1,bottom plate,45x95,1,4000,95,
+TP1,top plate,45x95,2,4000,95,
+S1,stud,45x95,8,1960,95,
+BP2,bottom plate,45x95,2,2810,95,
+TP2,top plate,45x95,2,2861,95,ends cut to 10.0 deg
+S2,stud,45x95,2,2455,95,top cut to the roof slope
+S3,stud,45x95,2,2365,95,top cut to the roof slope
+S4,stud,45x95,2,2255,95,top cut to the roof slope
+S5,stud,45x95,2,2145,95,top cut to the roof slope
+S6,stud,45x95,2,2035,95,top cut to the roof slope
+S7,stud,45x95,2,1967,95,top cut to the roof slope
+N1,noggin,45x95,2,462,95,
+BP3,bottom plate,45x95,1,500,95,
+BP4,bottom plate,45x95,1,2600,95,
+S8,stud,45x95,4,2472,95,
+C1,cripple,45x95,4,422,95,
+C2,cripple,45x95,4,522,95,
+C3,cripple,45x95,4,960,95,
+K1,king stud,45x95,4,2472,95,
+JS1,jack stud,45x95,2,1905,95,
+H1,header,45x145,2,990,145,
+JS2,jack stud,45x95,2,1805,95,
+H2,header,45x145,2,1290,145,
+SI1,sill,45x95,1,1200,95,
+N2,noggin,45x95,1,365,95,
+N3,noggin,45x95,1,102,95,
+N4,noggin,45x95,3,580,95,
+N5,noggin,45x95,1,128,95,
+N6,noggin,45x95,1,362,95,
+N7,noggin,45x95,1,452,95,
+N8,noggin,45x95,1,78,95,
+R1,rafter,45x120,8,3575,120,"plumb cuts at 10.0 deg, birdsmouth: see roof sheet"
+BL1,blocking,45x120,1,558,94,rip to 94 mm
+BL2,blocking,45x120,5,580,94,rip to 94 mm
+BL3,blocking,45x120,1,182,94,rip to 94 mm
+BL4,blocking,45x120,1,558,85,rip to 85 mm
+BL5,blocking,45x120,5,580,85,rip to 85 mm
+BL6,blocking,45x120,1,182,85,rip to 85 mm
+SH1,sheathing,OSB 12,3,2144,1250,
+SH2,sheathing,OSB 12,1,2144,250,
+BT1,batten,20x45,8,2141,45,
+CL1,cladding,20x145,15,4104,135,
+CL2,cladding,20x145,1,4104,112,rip to 112 mm
+SH3,sheathing,OSB 12,2,2500,637,
+SH4,sheathing,OSB 12,2,299,637,shaped: mark in place
+SH5,sheathing,OSB 12,2,2500,1250,shaped: mark in place
+SH6,sheathing,OSB 12,2,186,1057,shaped: mark in place
+SH7,sheathing,OSB 12,2,2466,1137,shaped: mark in place
+BT2,batten,20x45,2,2799,45,shaped: mark in place
+BT3,batten,20x45,2,2690,45,shaped: mark in place
+BT4,batten,20x45,2,2580,45,shaped: mark in place
+BT5,batten,20x45,2,2470,45,shaped: mark in place
+BT6,batten,20x45,2,2360,45,shaped: mark in place
+BT7,batten,20x45,2,2273,45,shaped: mark in place
+CL3,cladding,20x145,32,3064,135,
+CL4,cladding,20x145,2,3064,135,shaped: mark in place
+CL5,cladding,20x145,2,2877,135,shaped: mark in place
+CL6,cladding,20x145,2,2111,135,shaped: mark in place
+CL7,cladding,20x145,2,1345,135,shaped: mark in place
+CL8,cladding,20x145,2,580,102,shaped: mark in place
+SH8,sheathing,OSB 12,1,2500,1250,shaped: mark in place
+SH9,sheathing,OSB 12,1,175,1250,shaped: mark in place
+SH10,sheathing,OSB 12,1,2500,1250,shaped: mark in place
+SH11,sheathing,OSB 12,2,175,1250,shaped: mark in place
+SH12,sheathing,OSB 12,1,2500,1250,shaped: mark in place
+SH13,sheathing,OSB 12,1,2500,250,shaped: mark in place
+SH14,sheathing,OSB 12,1,175,250,shaped: mark in place
+BT8,batten,20x45,8,2675,45,
+BT9,batten,20x45,2,113,45,
+BT10,batten,20x45,2,612,45,
+BT11,batten,20x45,2,1163,45,
+BT12,batten,20x45,2,712,45,
+CL9,cladding,20x145,1,4104,135,shaped: mark in place
+CL10,cladding,20x145,14,552,135,
+CL11,cladding,20x145,7,2652,135,shaped: mark in place
+CL12,cladding,20x145,1,2652,135,shaped: mark in place
+CL13,cladding,20x145,5,1250,135,
+CL14,cladding,20x145,5,202,135,
+CL15,cladding,20x145,1,2652,135,shaped: mark in place
+CL16,cladding,20x145,1,4104,135,shaped: mark in place
+CL17,cladding,20x145,3,4104,135,shaped: mark in place
+CL18,cladding,20x145,1,4104,110,shaped: mark in place
+RD1,roof deck,OSB 18,1,1950,1175,
+RD2,roof deck,OSB 18,1,2200,1175,
+RD3,roof deck,OSB 18,1,700,1175,
+RD4,roof deck,OSB 18,1,2500,1175,
+RD5,roof deck,OSB 18,1,950,1175,
+RD6,roof deck,OSB 18,1,1950,1047,
+RD7,roof deck,OSB 18,1,2200,1047,
+F1,fascia,20x145,2,4104,145,
+BG1,barge,20x145,2,3620,145,ends cut to 10.0 deg
+TR1,trim,20x70,2,2108,70,
+TR2,trim,20x70,2,2647,70,
+TR3,trim,20x70,2,2112,70,
+TR4,trim,20x70,2,2659,70,
+L1,lining,20x145,1,900,145,
+L2,lining,20x145,2,1930,145,
+TR5,trim,20x70,2,1950,70,
+TR6,trim,20x70,1,1040,70,
+DB1,door board,20x145,7,1918,122,rip to 122 mm
+DL1,door ledge,20x95,3,856,95,
+DR1,door brace,20x95,2,1081,95,ends cut to 42.9 deg
+L3,lining,20x145,2,1200,145,
+L4,lining,20x145,2,760,145,
+TR7,trim,20x70,2,800,70,
+TR8,trim,20x70,2,1340,70,
